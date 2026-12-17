@@ -51,8 +51,8 @@ jobs:
             - cargo-macos-v1-
 
       - run:
-          name: TypeScript Check
-          command: npx tsc --noEmit
+          name: TypeScript Check & Frontend Build
+          command: npm run build
 
       - run:
           name: Run Rust Unit & Integration Tests
