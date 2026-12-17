@@ -25,6 +25,3 @@ Production desktop build:
 npm run tauri build
 ```
 
-## macOS Universal Builds (CircleCI)
-
-This repository includes [`.circleci/config.yml`](.circleci/config.yml) configured to compile a Universal macOS `.app` and `.dmg` (`aarch64-apple-darwin` + `x86_64-apple-darwin`) on pushes to `main` and store them under CircleCI job Artifacts.
