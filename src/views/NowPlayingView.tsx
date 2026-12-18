@@ -1,18 +1,5 @@
 import { useEffect } from "react";
-import {
-  Activity,
-  AudioLines,
-  BarChart3,
-  EyeOff,
-  Pause,
-  Play,
-  Repeat,
-  Repeat1,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-  Sliders,
-} from "lucide-react";
+import { Activity, AudioLines, BarChart3, EyeOff, Sliders } from "lucide-react";
 import { usePlayerStore } from "../store/usePlayerStore";
 import { useSettingsStore } from "../store/useSettingsStore";
 import { useEqStore } from "../store/useEqStore";
@@ -20,7 +7,7 @@ import { useUiStore } from "../store/useUiStore";
 import { ArtworkImage } from "../components/ArtworkImage";
 import { AudioVisualizer } from "../components/AudioVisualizer";
 import { api, artworkToUrl } from "../lib/tauri";
-import { formatAudioBadge, formatDuration } from "../lib/format";
+import { formatAudioBadge } from "../lib/format";
 import type { VisualizerMode } from "../types";
 
 const VIS_MODES: { id: VisualizerMode; label: string; icon: typeof BarChart3 }[] = [
@@ -32,18 +19,6 @@ const VIS_MODES: { id: VisualizerMode; label: string; icon: typeof BarChart3 }[]
 
 export function NowPlayingView() {
   const currentSong = usePlayerStore((s) => s.currentSong);
-  const status = usePlayerStore((s) => s.status);
-  const positionMs = usePlayerStore((s) => s.positionMs);
-  const durationMs = usePlayerStore((s) => s.durationMs);
-  const shuffle = usePlayerStore((s) => s.shuffle);
-  const repeatMode = usePlayerStore((s) => s.repeatMode);
-
-  const togglePlayPause = usePlayerStore((s) => s.togglePlayPause);
-  const next = usePlayerStore((s) => s.next);
-  const previous = usePlayerStore((s) => s.previous);
-  const seek = usePlayerStore((s) => s.seek);
-  const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
-  const cycleRepeat = usePlayerStore((s) => s.cycleRepeat);
 
   const visualizerMode = useSettingsStore((s) => s.settings.visualizerMode);
   const updateSettings = useSettingsStore((s) => s.updateSettings);
@@ -55,16 +30,12 @@ export function NowPlayingView() {
   useEffect(() => {
     const active = visualizerMode !== "off";
     void api.setVisualizerEnabled(active);
-    return () => {
-      // Keep tap active if equalizer view is mounted; App manages view-based tap too
-    };
   }, [visualizerMode]);
 
   const bgUrl = artworkToUrl(currentSong?.artworkPath);
-  const pct = durationMs > 0 ? Math.min(100, (positionMs / durationMs) * 100) : 0;
 
   return (
-    <div className="relative flex-1 overflow-y-auto flex flex-col justify-between p-6">
+    <div className="relative flex-1 min-h-0 flex flex-col p-6 overflow-hidden">
       {/* Subtle Ambient Artwork Backdrop */}
       {bgUrl && (
         <div
@@ -74,11 +45,12 @@ export function NowPlayingView() {
         />
       )}
 
-      <div className="relative z-10 max-w-4xl w-full mx-auto flex-1 flex flex-col justify-center gap-6 py-4">
-        <div className="flex flex-col md:flex-row items-center md:items-end gap-7">
+      <div className="relative z-10 max-w-5xl w-full h-full mx-auto flex flex-col gap-6 min-h-0">
+        {/* Top Track Hero & Mode Controls */}
+        <div className="flex flex-col md:flex-row items-center md:items-end gap-7 shrink-0 pt-1">
           <ArtworkImage
             path={currentSong?.artworkPath}
-            sizeClass="w-56 h-56 md:w-64 md:h-64"
+            sizeClass="w-48 h-48 md:w-56 md:h-56"
             radiusClass="rounded-[14px]"
             iconSize={56}
           />
@@ -101,13 +73,13 @@ export function NowPlayingView() {
                   )}
                 </div>
 
-                <h1 className="heading-tight text-[24px] md:text-[28px] font-semibold text-[var(--text-primary)] leading-tight">
+                <h1 className="heading-tight text-[24px] md:text-[28px] font-semibold text-[var(--text-primary)] leading-tight truncate">
                   {currentSong.title}
                 </h1>
-                <div className="text-[15px] text-[var(--text-secondary)]">
+                <div className="text-[15px] text-[var(--text-secondary)] truncate">
                   {currentSong.artist}
                 </div>
-                <div className="text-[13px] text-[var(--text-muted)]">
+                <div className="text-[13px] text-[var(--text-muted)] truncate">
                   {currentSong.album}
                   {currentSong.year ? ` · ${currentSong.year}` : ""}
                 </div>
@@ -159,82 +131,16 @@ export function NowPlayingView() {
           </div>
         </div>
 
-        {/* Visualizer Canvas */}
-        {visualizerMode !== "off" && <AudioVisualizer mode={visualizerMode} height={132} />}
-
-        {/* Seek & Large Transport Controls */}
-        <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="text-[12px] tabular-nums text-[var(--text-secondary)] w-11 text-right">
-              {formatDuration(positionMs)}
-            </span>
-            <div
-              onClick={(e) => {
-                if (durationMs <= 0) return;
-                const rect = e.currentTarget.getBoundingClientRect();
-                const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                void seek(Math.round(ratio * durationMs));
-              }}
-              className="cadence-slider flex-1"
-            >
-              <div className="cadence-slider-track">
-                <div className="cadence-slider-fill" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-            <span className="text-[12px] tabular-nums text-[var(--text-secondary)] w-11">
-              {formatDuration(durationMs)}
-            </span>
+        {/* Expanded Visualizer Stage */}
+        {visualizerMode !== "off" ? (
+          <div className="flex-1 min-h-[240px] w-full">
+            <AudioVisualizer mode={visualizerMode} height="fill" />
           </div>
-
-          <div className="flex items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={() => void toggleShuffle()}
-              className={`p-2 rounded-[8px] ${
-                shuffle ? "text-[var(--accent-primary)] bg-[var(--accent-soft)]" : "text-[var(--text-secondary)]"
-              }`}
-            >
-              <Shuffle size={17} />
-            </button>
-            <button
-              type="button"
-              onClick={() => void previous()}
-              className="p-2.5 rounded-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-            >
-              <SkipBack size={22} fill="currentColor" />
-            </button>
-            <button
-              type="button"
-              disabled={!currentSong}
-              onClick={() => void togglePlayPause()}
-              className="w-12 h-12 rounded-full bg-[var(--accent-primary)] text-[var(--accent-contrast)] flex items-center justify-center disabled:opacity-40 hover:brightness-110 cadence-transition"
-            >
-              {status === "playing" ? (
-                <Pause size={21} fill="currentColor" />
-              ) : (
-                <Play size={21} fill="currentColor" className="ml-0.5" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => void next()}
-              className="p-2.5 rounded-[10px] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-            >
-              <SkipForward size={22} fill="currentColor" />
-            </button>
-            <button
-              type="button"
-              onClick={() => void cycleRepeat()}
-              className={`p-2 rounded-[8px] ${
-                repeatMode !== "off"
-                  ? "text-[var(--accent-primary)] bg-[var(--accent-soft)]"
-                  : "text-[var(--text-secondary)]"
-              }`}
-            >
-              {repeatMode === "one" ? <Repeat1 size={17} /> : <Repeat size={17} />}
-            </button>
+        ) : (
+          <div className="flex-1 min-h-[120px] rounded-[14px] border border-dashed border-[var(--border-subtle)] flex items-center justify-center text-[13px] text-[var(--text-muted)]">
+            Visualizer is off — choose Spectrum, Analyzer, or Waveform above to view live audio.
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

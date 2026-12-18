@@ -141,6 +141,8 @@ export interface PlaybackStateSnapshot {
   repeatMode: RepeatMode;
   queue: Song[];
   queueIndex: number | null;
+  playOrder: number[];
+  orderPos: number | null;
   outputDevice: string | null;
   gapless: boolean;
 }

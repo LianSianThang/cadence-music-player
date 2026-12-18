@@ -37,6 +37,8 @@ pub struct PlaybackStateSnapshot {
     pub repeat_mode: String, // "off" | "all" | "one"
     pub queue: Vec<Song>,
     pub queue_index: Option<usize>,
+    pub play_order: Vec<usize>,
+    pub order_pos: Option<usize>,
     pub output_device: Option<String>,
     pub gapless: bool,
 }
@@ -289,6 +291,8 @@ impl InnerState {
             repeat_mode: self.repeat_mode.clone(),
             queue: self.queue.clone(),
             queue_index: self.current_queue_index(),
+            play_order: self.play_order.clone(),
+            order_pos: self.order_pos,
             output_device: self.output_device.clone(),
             gapless: self.gapless,
         }
@@ -755,6 +759,27 @@ impl AudioEngine {
 
     pub fn play_song(&self, song: Song) -> Result<(), String> {
         self.play_queue(vec![song], 0)
+    }
+
+    pub fn jump_to_order_pos(&self, order_pos: usize) -> Result<(), String> {
+        let (song, next_gapless) = {
+            let mut guard = self.inner.lock();
+            if order_pos >= guard.play_order.len() {
+                return Err("Queue position out of range.".to_string());
+            }
+            guard.order_pos = Some(order_pos);
+            guard.status = "playing".to_string();
+            guard.last_position_ms = 0;
+            let song = guard.current_song().ok_or("Song not found in queue")?;
+            let next = if guard.gapless {
+                guard.peek_next_song()
+            } else {
+                None
+            };
+            (song, next)
+        };
+        self.start_track_decode(song, 0, next_gapless);
+        Ok(())
     }
 
     fn start_track_decode(&self, song: Song, start_ms: u64, next_gapless_song: Option<Song>) {

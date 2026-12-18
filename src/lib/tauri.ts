@@ -60,6 +60,7 @@ export const api = {
   playSong: (songId: number) => invoke<void>("play_song", { songId }),
   playQueue: (songIds: number[], startIndex = 0) =>
     invoke<void>("play_queue", { songIds, startIndex }),
+  jumpToQueuePos: (orderPos: number) => invoke<void>("jump_to_queue_pos", { orderPos }),
   togglePlayPause: () => invoke<void>("toggle_play_pause"),
   pausePlayback: () => invoke<void>("pause_playback"),
   resumePlayback: () => invoke<void>("resume_playback"),

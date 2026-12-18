@@ -422,3 +422,71 @@ fn test_sleep_timer_minutes_and_songs() {
     let dismissed = engine.dismiss_sleep_timer_triggered();
     assert!(!dismissed.triggered);
 }
+
+#[test]
+fn test_queue_shuffle_repeat_and_order_jump() {
+    let engine = AudioEngine::new_headless_for_test(0.75, false, true, EqSettings::default(), |_| {});
+    let make_song = |id: i64| Song {
+        id,
+        folder_id: 1,
+        file_path: format!("C:\\nonexistent\\track_{id}.wav"),
+        relative_dir: String::new(),
+        file_name: format!("track_{id}.wav"),
+        format: "WAV".to_string(),
+        title: format!("Track {id}"),
+        artist: "Artist".to_string(),
+        album: "Album".to_string(),
+        album_artist: String::new(),
+        artist_id: None,
+        album_id: None,
+        track_number: Some(id),
+        disc_number: None,
+        year: None,
+        genre: None,
+        duration_ms: 12000,
+        bitrate_kbps: None,
+        sample_rate: Some(44100),
+        channels: Some(2),
+        file_size: 1000,
+        modified_time: 0,
+        artwork_hash: None,
+        artwork_path: None,
+        status: "ok".to_string(),
+        status_detail: None,
+        play_count: 0,
+        last_played_at: None,
+        date_added: 0,
+    };
+
+    let songs: Vec<Song> = (1..=6).map(make_song).collect();
+    engine.restore_session(songs, Some(3), 0, false, "off".to_string());
+
+    let snap0 = engine.get_snapshot();
+    assert_eq!(snap0.play_order, vec![0, 1, 2, 3, 4, 5]);
+    assert_eq!(snap0.order_pos, Some(2));
+    assert_eq!(snap0.current_song.as_ref().map(|s| s.id), Some(3));
+
+    // Enabling shuffle keeps current track (index 2 -> id 3) at order_pos 0
+    engine.set_shuffle(true);
+    let snap_shuf = engine.get_snapshot();
+    assert!(snap_shuf.shuffle);
+    assert_eq!(snap_shuf.order_pos, Some(0));
+    assert_eq!(snap_shuf.play_order[0], 2);
+    assert_eq!(snap_shuf.current_song.as_ref().map(|s| s.id), Some(3));
+    assert_eq!(snap_shuf.play_order.len(), 6);
+
+    // Jumping to order_pos 3 preserves the shuffled play_order
+    let saved_order = snap_shuf.play_order.clone();
+    engine.jump_to_order_pos(3).unwrap();
+    let snap_jumped = engine.get_snapshot();
+    assert_eq!(snap_jumped.play_order, saved_order);
+    assert_eq!(snap_jumped.order_pos, Some(3));
+    assert_eq!(snap_jumped.queue_index, Some(saved_order[3]));
+
+    // Disabling shuffle restores sequential order while pointing at the active track
+    engine.set_shuffle(false);
+    let snap_unshuf = engine.get_snapshot();
+    assert!(!snap_unshuf.shuffle);
+    assert_eq!(snap_unshuf.play_order, vec![0, 1, 2, 3, 4, 5]);
+    assert_eq!(snap_unshuf.order_pos, Some(saved_order[3]));
+}

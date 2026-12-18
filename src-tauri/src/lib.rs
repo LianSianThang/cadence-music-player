@@ -304,6 +304,7 @@ pub fn run() {
             commands::clear_artwork_cache,
             commands::play_song,
             commands::play_queue,
+            commands::jump_to_queue_pos,
             commands::toggle_play_pause,
             commands::pause_playback,
             commands::resume_playback,

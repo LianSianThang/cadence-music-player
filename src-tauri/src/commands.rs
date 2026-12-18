@@ -284,6 +284,11 @@ pub fn play_queue(
 }
 
 #[tauri::command]
+pub fn jump_to_queue_pos(state: State<'_, AppState>, order_pos: usize) -> Result<(), String> {
+    state.engine.jump_to_order_pos(order_pos)
+}
+
+#[tauri::command]
 pub fn toggle_play_pause(state: State<'_, AppState>) {
     state.engine.toggle_play_pause();
 }

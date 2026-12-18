@@ -20,6 +20,8 @@ interface PlayerState {
   repeatMode: RepeatMode;
   queue: Song[];
   queueIndex: number | null;
+  playOrder: number[];
+  orderPos: number | null;
   outputDevice: string | null;
   gapless: boolean;
   visualizer: VisualizerFrame;
@@ -40,6 +42,7 @@ interface PlayerState {
 
   playSong: (songId: number) => Promise<void>;
   playSongs: (songs: Song[], startIndex?: number) => Promise<void>;
+  jumpToQueuePos: (orderPos: number) => Promise<void>;
   togglePlayPause: () => Promise<void>;
   next: () => Promise<void>;
   previous: () => Promise<void>;
@@ -81,6 +84,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   repeatMode: "off",
   queue: [],
   queueIndex: null,
+  playOrder: [],
+  orderPos: null,
   outputDevice: null,
   gapless: true,
   visualizer: EMPTY_VIS,
@@ -99,6 +104,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       repeatMode: snap.repeatMode,
       queue: snap.queue,
       queueIndex: snap.queueIndex,
+      playOrder: snap.playOrder ?? [],
+      orderPos: snap.orderPos ?? null,
       outputDevice: snap.outputDevice,
       gapless: snap.gapless,
     });
@@ -178,6 +185,10 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       playable.map((s) => s.id),
       adjustedIdx,
     );
+  },
+
+  jumpToQueuePos: async (orderPos) => {
+    await api.jumpToQueuePos(orderPos);
   },
 
   togglePlayPause: async () => {

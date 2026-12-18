@@ -1,16 +1,26 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { VisualizerMode } from "../types";
 import { usePlayerStore } from "../store/usePlayerStore";
 
 interface Props {
   mode: VisualizerMode;
-  height?: number;
+  height?: number | "fill";
+  className?: string;
 }
 
-export function AudioVisualizer({ mode, height = 140 }: Props) {
+export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const visualizer = usePlayerStore((s) => s.visualizer);
   const status = usePlayerStore((s) => s.status);
+  const [sizeTick, setSizeTick] = useState(0);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ro = new ResizeObserver(() => setSizeTick((n) => n + 1));
+    ro.observe(canvas);
+    return () => ro.disconnect();
+  }, [mode]);
 
   useEffect(() => {
     if (mode === "off") return;
@@ -22,6 +32,8 @@ export function AudioVisualizer({ mode, height = 140 }: Props) {
     const dpr = window.devicePixelRatio || 1;
     const width = canvas.clientWidth;
     const h = canvas.clientHeight;
+    if (width <= 0 || h <= 0) return;
+
     if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(h * dpr)) {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(h * dpr);
@@ -32,40 +44,43 @@ export function AudioVisualizer({ mode, height = 140 }: Props) {
     ctx.clearRect(0, 0, width, h);
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const accent = getComputedStyle(document.documentElement)
-      .getPropertyValue("--accent-primary")
-      .trim() || "#FF5A36";
-    const playingColor = getComputedStyle(document.documentElement)
-      .getPropertyValue("--semantic-playing")
-      .trim() || "#34D399";
-    const mutedColor = getComputedStyle(document.documentElement)
-      .getPropertyValue("--text-muted")
-      .trim() || "#666E7D";
+    const accent =
+      getComputedStyle(document.documentElement).getPropertyValue("--accent-primary").trim() ||
+      "#FF5A36";
+    const playingColor =
+      getComputedStyle(document.documentElement).getPropertyValue("--semantic-playing").trim() ||
+      "#34D399";
+    const mutedColor =
+      getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() ||
+      "#666E7D";
 
     const isActive = status === "playing" && !reducedMotion;
 
     if (mode === "bars") {
       const bars = visualizer.bars;
       const count = bars.length;
-      const gap = 3;
-      const barW = Math.max(2, (width - gap * (count - 1)) / count);
+      const gap = 4;
+      const padX = 12;
+      const padY = 12;
+      const usableW = Math.max(40, width - padX * 2);
+      const usableH = Math.max(24, h - padY * 2);
+      const barW = Math.max(2, (usableW - gap * (count - 1)) / count);
       for (let i = 0; i < count; i++) {
-        const val = isActive ? bars[i] : 0.08;
-        const barH = Math.max(3, val * (h - 12));
-        const x = i * (barW + gap);
-        const y = h - barH;
-        const grad = ctx.createLinearGradient(0, y, 0, h);
+        const val = isActive ? bars[i] : 0.06;
+        const barH = Math.max(4, val * usableH);
+        const x = padX + i * (barW + gap);
+        const y = h - padY - barH;
+        const grad = ctx.createLinearGradient(0, y, 0, h - padY);
         grad.addColorStop(0, accent);
         grad.addColorStop(1, "rgba(255, 255, 255, 0.14)");
         ctx.fillStyle = isActive ? grad : mutedColor;
         ctx.beginPath();
-        ctx.roundRect(x, y, barW, barH, [3, 3, 0, 0]);
+        ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
         ctx.fill();
       }
     } else if (mode === "analyzer") {
       const bars = visualizer.bars;
       const count = bars.length;
-      // Subtle grid lines
       ctx.strokeStyle = "rgba(255,255,255,0.06)";
       ctx.lineWidth = 1;
       for (let g = 1; g < 4; g++) {
@@ -80,12 +95,12 @@ export function AudioVisualizer({ mode, height = 140 }: Props) {
       for (let i = 0; i < count; i++) {
         const x = (i / (count - 1)) * width;
         const val = isActive ? bars[i] : 0.05;
-        const y = h - 6 - val * (h - 16);
+        const y = h - 10 - val * (h - 24);
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       ctx.lineTo(width, h);
@@ -114,20 +129,22 @@ export function AudioVisualizer({ mode, height = 140 }: Props) {
         else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = playingColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
     }
 
     ctx.restore();
-  }, [mode, visualizer, status]);
+  }, [mode, visualizer, status, sizeTick]);
 
   if (mode === "off") return null;
 
   return (
     <canvas
       ref={canvasRef}
-      style={{ height: `${height}px` }}
-      className="w-full rounded-[12px] bg-[var(--bg-canvas)]/70 border border-[var(--border-subtle)]"
+      style={height === "fill" ? undefined : { height: `${height}px` }}
+      className={`w-full rounded-[14px] bg-[var(--bg-canvas)]/70 border border-[var(--border-subtle)] ${
+        height === "fill" ? "h-full" : ""
+      } ${className}`}
     />
   );
 }
