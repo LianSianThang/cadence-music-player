@@ -323,6 +323,7 @@ pub fn run() {
             commands::play_next_in_queue,
             commands::remove_from_queue,
             commands::set_visualizer_enabled,
+            commands::get_song_lyrics,
             commands::get_eq_state,
             commands::set_eq_enabled,
             commands::set_eq_mode,

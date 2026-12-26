@@ -23,7 +23,7 @@ export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
   }, [mode]);
 
   useEffect(() => {
-    if (mode === "off") return;
+    if (mode === "off" || mode === "lyrics") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");

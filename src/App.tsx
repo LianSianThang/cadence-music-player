@@ -26,6 +26,7 @@ import { useUiStore } from "./store/useUiStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { TransportDock } from "./components/TransportDock";
 import { QueueRail } from "./components/QueueRail";
+import { LyricsPanel } from "./components/LyricsPanel";
 import { CompactMiniPlayer } from "./components/CompactMiniPlayer";
 import { SongContextMenu } from "./components/SongContextMenu";
 import { HomeView } from "./views/HomeView";
@@ -61,6 +62,8 @@ export function App() {
   const activeTab = useUiStore((s) => s.activeTab);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
   const compactMode = useUiStore((s) => s.compactMode);
+  const lyricsOverlayOpen = useUiStore((s) => s.lyricsOverlayOpen);
+  const setLyricsOverlayOpen = useUiStore((s) => s.setLyricsOverlayOpen);
   const toasts = useUiStore((s) => s.toasts);
   const dismissToast = useUiStore((s) => s.dismissToast);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -197,7 +200,7 @@ export function App() {
   return (
     <div className="h-screen w-screen flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden">
       {/* 3-Pane Workspace */}
-      <div className="flex-1 flex min-h-0">
+      <div className="flex-1 flex min-h-0 relative">
         {/* Left Navigation Rail (236px) */}
         <nav
           aria-label="Primary navigation"
@@ -374,6 +377,17 @@ export function App() {
 
         {/* Collapsible Right Queue Rail */}
         <QueueRail />
+
+        {/* Full-Workspace Live Lyrics Overlay */}
+        {lyricsOverlayOpen && (
+          <div className="absolute inset-0 z-30 lyrics-overlay-enter">
+            <LyricsPanel
+              song={currentSong}
+              variant="overlay"
+              onCloseOverlay={() => setLyricsOverlayOpen(false)}
+            />
+          </div>
+        )}
       </div>
 
       {/* Fixed Bottom Transport Dock */}

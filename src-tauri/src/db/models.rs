@@ -137,7 +137,7 @@ pub struct AppSettings {
     pub eq_enabled_by_default: bool,
     pub default_eq_preset: String,
     pub extract_artwork: bool,
-    pub visualizer_mode: String,    // "off" | "bars" | "analyzer" | "waveform"
+    pub visualizer_mode: String,    // "off" | "bars" | "analyzer" | "waveform" | "lyrics"
 }
 
 impl Default for AppSettings {

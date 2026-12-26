@@ -170,5 +170,23 @@ pub fn run_migrations(conn: &mut Connection) -> rusqlite::Result<()> {
         tx.commit()?;
     }
 
+    if current_version < 2 {
+        let tx = conn.unchecked_transaction()?;
+        let now = now_unix_ms();
+        let bands: [f32; 10] = [5.5, 4.5, 1.5, 2.5, -1.0, -1.0, 1.5, -0.5, 2.0, 3.0];
+        let bands_json = serde_json::to_string(&bands)
+            .unwrap_or_else(|_| "[5.5,4.5,1.5,2.5,-1.0,-1.0,1.5,-0.5,2.0,3.0]".to_string());
+        tx.execute(
+            "INSERT OR IGNORE INTO eq_presets (name, is_builtin, mode, preamp, bands_json, created_at, updated_at)
+             VALUES (?1, 1, '10band', ?2, ?3, ?4, ?4)",
+            params!["Hip-Hop", -2.0_f32, bands_json, now],
+        )?;
+        tx.execute(
+            "INSERT INTO schema_migrations (version, applied_at) VALUES (2, ?1)",
+            params![now],
+        )?;
+        tx.commit()?;
+    }
+
     Ok(())
 }

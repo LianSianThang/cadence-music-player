@@ -1,4 +1,5 @@
 pub mod artwork;
+pub mod lyrics;
 
 use crate::db::models::{MusicFolder, ScanProgress};
 use crate::db::queries::{

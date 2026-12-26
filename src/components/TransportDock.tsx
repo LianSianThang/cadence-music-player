@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  AlignLeft,
   ListMusic,
   Maximize2,
   Minimize2,
@@ -51,6 +52,8 @@ export function TransportDock() {
   const setActiveTab = useUiStore((s) => s.setActiveTab);
   const queueOpen = useUiStore((s) => s.queueOpen);
   const toggleQueue = useUiStore((s) => s.toggleQueue);
+  const lyricsOverlayOpen = useUiStore((s) => s.lyricsOverlayOpen);
+  const toggleLyricsOverlay = useUiStore((s) => s.toggleLyricsOverlay);
   const setCompactMode = useUiStore((s) => s.setCompactMode);
 
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
@@ -295,6 +298,20 @@ export function TransportDock() {
           {eqEnabled && (
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--semantic-playing)]" />
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleLyricsOverlay}
+          aria-pressed={lyricsOverlayOpen}
+          title="Live Lyrics Overlay"
+          className={`p-2 rounded-[8px] cadence-transition ${
+            lyricsOverlayOpen
+              ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+          }`}
+        >
+          <AlignLeft size={16} />
         </button>
 
         <button

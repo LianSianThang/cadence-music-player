@@ -178,12 +178,73 @@ body,
   animation: queueReveal 200ms ease-out both;
 }
 
+/* Live Lyrics Overlay & Smooth Scroll Mask */
+.lyrics-scroll-mask {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 14%,
+    black 86%,
+    transparent 100%
+  );
+}
+
+.lyrics-scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lyrics-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes lyricsOverlayEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lyrics-overlay-enter {
+  animation: lyricsOverlayEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lyricsBackdropBreathe {
+  0%,
+  100% {
+    transform: scale(1.2) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.28) translate3d(-1.5%, 1.2%, 0);
+  }
+}
+
+.lyrics-backdrop-breathe {
+  animation: lyricsBackdropBreathe 18s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .eq-bar {
     animation: none !important;
     transform: scaleY(0.7);
   }
   .queue-reveal {
+    animation: none !important;
+  }
+  .lyrics-overlay-enter,
+  .lyrics-backdrop-breathe {
     animation: none !important;
   }
   .cadence-transition {
