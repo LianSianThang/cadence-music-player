@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { usePlayerStore } from "../store/usePlayerStore";
+import { useSettingsStore } from "../store/useSettingsStore";
 
 interface Props {
   responseCurve: number[];
@@ -12,6 +13,22 @@ export function EqCurveCanvas({ responseCurve, enabled }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const visualizer = usePlayerStore((s) => s.visualizer);
   const status = usePlayerStore((s) => s.status);
+  const currentSongId = usePlayerStore((s) => s.currentSong?.id ?? null);
+  const theme = useSettingsStore((s) => s.settings.theme);
+  const colorsRef = useRef({ accent: "#FF5A36", textMuted: "#666E7D" });
+
+  useEffect(() => {
+    const read = () => {
+      const cs = getComputedStyle(document.documentElement);
+      colorsRef.current = {
+        accent: cs.getPropertyValue("--accent-primary").trim() || "#FF5A36",
+        textMuted: cs.getPropertyValue("--text-muted").trim() || "#666E7D",
+      };
+    };
+    read();
+    const t = setTimeout(read, 250);
+    return () => clearTimeout(t);
+  }, [currentSongId, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -19,7 +36,7 @@ export function EqCurveCanvas({ responseCurve, enabled }: Props) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
@@ -36,12 +53,7 @@ export function EqCurveCanvas({ responseCurve, enabled }: Props) {
     const plotW = width - padX * 2;
     const plotH = height - padY * 2;
 
-    const accent =
-      getComputedStyle(document.documentElement).getPropertyValue("--accent-primary").trim() ||
-      "#FF5A36";
-    const textMuted =
-      getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() ||
-      "#666E7D";
+    const { accent, textMuted } = colorsRef.current;
 
     // Horizontal dB gridlines (+12, +6, 0, -6, -12)
     const dbTicks = [12, 6, 0, -6, -12];

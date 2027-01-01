@@ -39,6 +39,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
         api.getSettings(),
         api.getOutputDevices(),
       ]);
+      // Migrate removed visualizer mode values (e.g. legacy "lyrics") back to a valid mode
+      if (!["off", "bars", "analyzer", "waveform"].includes(settings.visualizerMode)) {
+        settings.visualizerMode = "bars";
+      }
       document.documentElement.setAttribute("data-theme", settings.theme);
       set({ settings, outputDevices, loaded: true });
     } catch {

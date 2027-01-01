@@ -19,7 +19,6 @@ import type {
   ScanProgress,
   SleepTimerState,
   Song,
-  SongLyrics,
   SongQuery,
   VisualizerFrame,
 } from "../types";
@@ -81,7 +80,6 @@ export const api = {
   playNextInQueue: (songIds: number[]) => invoke<void>("play_next_in_queue", { songIds }),
   removeFromQueue: (queueIndex: number) => invoke<void>("remove_from_queue", { queueIndex }),
   setVisualizerEnabled: (enabled: boolean) => invoke<void>("set_visualizer_enabled", { enabled }),
-  getSongLyrics: (songId: number) => invoke<SongLyrics>("get_song_lyrics", { songId }),
 
   // Equalizer
   getEqState: () => invoke<EqStatePayload>("get_eq_state"),

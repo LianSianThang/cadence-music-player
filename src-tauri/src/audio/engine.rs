@@ -617,7 +617,7 @@ impl AudioEngine {
                             });
                         }
 
-                        if tap_m.is_enabled() && last_vis_emit.elapsed() >= Duration::from_millis(33) {
+                        if tap_m.is_enabled() && last_vis_emit.elapsed() >= Duration::from_millis(50) {
                             last_vis_emit = Instant::now();
                             let sr = counters_m.device_sample_rate.load(Ordering::Relaxed);
                             let frame = analyzer.compute_frame(&tap_m, sr);

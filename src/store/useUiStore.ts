@@ -20,7 +20,6 @@ interface UiState {
   queueOpen: boolean;
   queueTab: "up-next" | "history";
   compactMode: boolean;
-  lyricsOverlayOpen: boolean;
   selectedArtistId: number | null;
   selectedAlbumId: number | null;
   selectedFolderTarget: { folderId: number; relativeDir: string } | null;
@@ -31,8 +30,6 @@ interface UiState {
   toggleQueue: () => void;
   setQueueTab: (tab: "up-next" | "history") => void;
   setCompactMode: (compact: boolean) => Promise<void>;
-  setLyricsOverlayOpen: (open: boolean) => void;
-  toggleLyricsOverlay: () => void;
   openArtist: (artistId: number) => void;
   openAlbum: (albumId: number) => void;
   openFolderLocation: (folderId: number, relativeDir: string) => void;
@@ -46,7 +43,6 @@ export const useUiStore = create<UiState>((set) => ({
   queueOpen: true,
   queueTab: "up-next",
   compactMode: false,
-  lyricsOverlayOpen: false,
   selectedArtistId: null,
   selectedAlbumId: null,
   selectedFolderTarget: null,
@@ -57,8 +53,6 @@ export const useUiStore = create<UiState>((set) => ({
   setQueueOpen: (open) => set({ queueOpen: open }),
   toggleQueue: () => set((s) => ({ queueOpen: !s.queueOpen })),
   setQueueTab: (queueTab) => set({ queueTab }),
-  setLyricsOverlayOpen: (lyricsOverlayOpen) => set({ lyricsOverlayOpen }),
-  toggleLyricsOverlay: () => set((s) => ({ lyricsOverlayOpen: !s.lyricsOverlayOpen })),
 
   setCompactMode: async (compact) => {
     set({ compactMode: compact });

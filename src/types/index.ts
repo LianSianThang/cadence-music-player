@@ -128,20 +128,7 @@ export interface EqPreset {
 }
 
 export type RepeatMode = "off" | "all" | "one";
-export type VisualizerMode = "off" | "bars" | "analyzer" | "waveform" | "lyrics";
-
-export interface LyricLine {
-  timeMs: number | null;
-  text: string;
-}
-
-export interface SongLyrics {
-  found: boolean;
-  synced: boolean;
-  source: "lrc" | "txt" | "embedded" | null;
-  sourcePath: string | null;
-  lines: LyricLine[];
-}
+export type VisualizerMode = "off" | "bars" | "analyzer" | "waveform";
 
 export interface PlaybackStateSnapshot {
   status: "stopped" | "playing" | "paused";

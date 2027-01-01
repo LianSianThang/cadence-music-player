@@ -1,13 +1,12 @@
 import { useEffect } from "react";
-import { Activity, AlignLeft, AudioLines, BarChart3, EyeOff, Sliders } from "lucide-react";
+import { Activity, AudioLines, BarChart3, EyeOff, Sliders } from "lucide-react";
 import { usePlayerStore } from "../store/usePlayerStore";
 import { useSettingsStore } from "../store/useSettingsStore";
 import { useEqStore } from "../store/useEqStore";
 import { useUiStore } from "../store/useUiStore";
 import { ArtworkImage } from "../components/ArtworkImage";
 import { AudioVisualizer } from "../components/AudioVisualizer";
-import { LyricsPanel } from "../components/LyricsPanel";
-import { api, artworkToUrl } from "../lib/tauri";
+import { api } from "../lib/tauri";
 import { formatAudioBadge } from "../lib/format";
 import type { VisualizerMode } from "../types";
 
@@ -16,7 +15,6 @@ const VIS_MODES: { id: VisualizerMode; label: string; icon: typeof BarChart3 }[]
   { id: "bars", label: "Spectrum", icon: BarChart3 },
   { id: "analyzer", label: "Analyzer", icon: Activity },
   { id: "waveform", label: "Waveform", icon: AudioLines },
-  { id: "lyrics", label: "Lyrics", icon: AlignLeft },
 ];
 
 export function NowPlayingView() {
@@ -28,23 +26,23 @@ export function NowPlayingView() {
   const eqEnabled = useEqStore((s) => s.settings.enabled);
   const activePreset = useEqStore((s) => s.settings.activePreset);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
-  const setLyricsOverlayOpen = useUiStore((s) => s.setLyricsOverlayOpen);
 
   useEffect(() => {
-    const active = visualizerMode !== "off" && visualizerMode !== "lyrics";
+    const active = visualizerMode !== "off";
     void api.setVisualizerEnabled(active);
   }, [visualizerMode]);
 
-  const bgUrl = artworkToUrl(currentSong?.artworkPath);
-
   return (
     <div className="relative flex-1 min-h-0 flex flex-col p-6 overflow-hidden">
-      {/* Subtle Ambient Artwork Backdrop */}
-      {bgUrl && (
+      {/* Zero-GPU-blur ambient accent glow tinted from album artwork */}
+      {currentSong && (
         <div
           aria-hidden="true"
-          style={{ backgroundImage: `url(${bgUrl})` }}
-          className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-15 blur-3xl scale-110"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 55% at 25% 15%, color-mix(in srgb, var(--accent-primary) 16%, transparent), transparent 72%)",
+          }}
+          className="pointer-events-none absolute inset-0"
         />
       )}
 
@@ -134,22 +132,14 @@ export function NowPlayingView() {
           </div>
         </div>
 
-        {/* Expanded Visualizer / Lyrics Stage */}
-        {visualizerMode === "lyrics" ? (
-          <div className="flex-1 min-h-[240px] w-full">
-            <LyricsPanel
-              song={currentSong}
-              variant="inline"
-              onExpandOverlay={() => setLyricsOverlayOpen(true)}
-            />
-          </div>
-        ) : visualizerMode !== "off" ? (
+        {/* Expanded Visualizer Stage */}
+        {visualizerMode !== "off" ? (
           <div className="flex-1 min-h-[240px] w-full">
             <AudioVisualizer mode={visualizerMode} height="fill" />
           </div>
         ) : (
           <div className="flex-1 min-h-[120px] rounded-[14px] border border-dashed border-[var(--border-subtle)] flex items-center justify-center text-[13px] text-[var(--text-muted)]">
-            Visualizer is off — choose Spectrum, Analyzer, Waveform, or Lyrics above.
+            Visualizer is off — choose Spectrum, Analyzer, or Waveform above to view live audio.
           </div>
         )}
       </div>

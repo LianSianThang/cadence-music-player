@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { VisualizerMode } from "../types";
 import { usePlayerStore } from "../store/usePlayerStore";
+import { useSettingsStore } from "../store/useSettingsStore";
 
 interface Props {
   mode: VisualizerMode;
@@ -12,7 +13,31 @@ export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const visualizer = usePlayerStore((s) => s.visualizer);
   const status = usePlayerStore((s) => s.status);
+  const currentSongId = usePlayerStore((s) => s.currentSong?.id ?? null);
+  const theme = useSettingsStore((s) => s.settings.theme);
   const [sizeTick, setSizeTick] = useState(0);
+  const colorsRef = useRef({
+    accent: "#FF5A36",
+    playing: "#34D399",
+    muted: "#666E7D",
+    reducedMotion: false,
+  });
+
+  useEffect(() => {
+    const readColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      colorsRef.current = {
+        accent: cs.getPropertyValue("--accent-primary").trim() || "#FF5A36",
+        playing: cs.getPropertyValue("--semantic-playing").trim() || "#34D399",
+        muted: cs.getPropertyValue("--text-muted").trim() || "#666E7D",
+        reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      };
+    };
+    readColors();
+    // Re-read shortly after song change once dynamic accent finishes extracting
+    const t = setTimeout(readColors, 250);
+    return () => clearTimeout(t);
+  }, [currentSongId, theme]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,13 +48,13 @@ export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
   }, [mode]);
 
   useEffect(() => {
-    if (mode === "off" || mode === "lyrics") return;
+    if (mode === "off") return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (width <= 0 || h <= 0) return;
@@ -43,16 +68,7 @@ export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, h);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const accent =
-      getComputedStyle(document.documentElement).getPropertyValue("--accent-primary").trim() ||
-      "#FF5A36";
-    const playingColor =
-      getComputedStyle(document.documentElement).getPropertyValue("--semantic-playing").trim() ||
-      "#34D399";
-    const mutedColor =
-      getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() ||
-      "#666E7D";
+    const { accent, playing: playingColor, muted: mutedColor, reducedMotion } = colorsRef.current;
 
     const isActive = status === "playing" && !reducedMotion;
 
@@ -65,18 +81,20 @@ export function AudioVisualizer({ mode, height = 140, className = "" }: Props) {
       const usableW = Math.max(40, width - padX * 2);
       const usableH = Math.max(24, h - padY * 2);
       const barW = Math.max(2, (usableW - gap * (count - 1)) / count);
+      if (isActive) {
+        const grad = ctx.createLinearGradient(0, padY, 0, h - padY);
+        grad.addColorStop(0, accent);
+        grad.addColorStop(1, "rgba(255, 255, 255, 0.14)");
+        ctx.fillStyle = grad;
+      } else {
+        ctx.fillStyle = mutedColor;
+      }
       for (let i = 0; i < count; i++) {
         const val = isActive ? bars[i] : 0.06;
         const barH = Math.max(4, val * usableH);
         const x = padX + i * (barW + gap);
         const y = h - padY - barH;
-        const grad = ctx.createLinearGradient(0, y, 0, h - padY);
-        grad.addColorStop(0, accent);
-        grad.addColorStop(1, "rgba(255, 255, 255, 0.14)");
-        ctx.fillStyle = isActive ? grad : mutedColor;
-        ctx.beginPath();
-        ctx.roundRect(x, y, barW, barH, [4, 4, 0, 0]);
-        ctx.fill();
+        ctx.fillRect(x, y, barW, barH);
       }
     } else if (mode === "analyzer") {
       const bars = visualizer.bars;

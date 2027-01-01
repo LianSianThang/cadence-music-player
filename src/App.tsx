@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Disc3,
   Folder,
@@ -26,7 +26,6 @@ import { useUiStore } from "./store/useUiStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 import { TransportDock } from "./components/TransportDock";
 import { QueueRail } from "./components/QueueRail";
-import { LyricsPanel } from "./components/LyricsPanel";
 import { CompactMiniPlayer } from "./components/CompactMiniPlayer";
 import { SongContextMenu } from "./components/SongContextMenu";
 import { HomeView } from "./views/HomeView";
@@ -62,8 +61,6 @@ export function App() {
   const activeTab = useUiStore((s) => s.activeTab);
   const setActiveTab = useUiStore((s) => s.setActiveTab);
   const compactMode = useUiStore((s) => s.compactMode);
-  const lyricsOverlayOpen = useUiStore((s) => s.lyricsOverlayOpen);
-  const setLyricsOverlayOpen = useUiStore((s) => s.setLyricsOverlayOpen);
   const toasts = useUiStore((s) => s.toasts);
   const dismissToast = useUiStore((s) => s.dismissToast);
   const pushToast = useUiStore((s) => s.pushToast);
@@ -164,13 +161,21 @@ export function App() {
     };
   }, []);
 
-  // Enable native FFT visualizer tap only when a visualizer-capable view is open
+  // Pause native FFT visualizer whenever window is hidden/minimized or no visualizer view is open
+  const [docVisible, setDocVisible] = useState(() => !document.hidden);
+  useEffect(() => {
+    const onVis = () => setDocVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
   useEffect(() => {
     const needFft =
+      docVisible &&
       !compactMode &&
       (activeTab === "equalizer" || (activeTab === "now-playing" && visualizerMode !== "off"));
     void api.setVisualizerEnabled(needFft);
-  }, [activeTab, compactMode, visualizerMode]);
+  }, [docVisible, activeTab, compactMode, visualizerMode]);
 
   // Dynamic album-art accent tinting with WCAG >= 4.5:1 contrast guard
   useEffect(() => {
@@ -377,17 +382,6 @@ export function App() {
 
         {/* Collapsible Right Queue Rail */}
         <QueueRail />
-
-        {/* Full-Workspace Live Lyrics Overlay */}
-        {lyricsOverlayOpen && (
-          <div className="absolute inset-0 z-30 lyrics-overlay-enter">
-            <LyricsPanel
-              song={currentSong}
-              variant="overlay"
-              onCloseOverlay={() => setLyricsOverlayOpen(false)}
-            />
-          </div>
-        )}
       </div>
 
       {/* Fixed Bottom Transport Dock */}

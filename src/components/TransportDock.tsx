@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import {
-  AlignLeft,
   ListMusic,
   Maximize2,
   Minimize2,
@@ -52,8 +51,6 @@ export function TransportDock() {
   const setActiveTab = useUiStore((s) => s.setActiveTab);
   const queueOpen = useUiStore((s) => s.queueOpen);
   const toggleQueue = useUiStore((s) => s.toggleQueue);
-  const lyricsOverlayOpen = useUiStore((s) => s.lyricsOverlayOpen);
-  const toggleLyricsOverlay = useUiStore((s) => s.toggleLyricsOverlay);
   const setCompactMode = useUiStore((s) => s.setCompactMode);
 
   const [scrubPreviewMs, setScrubPreviewMs] = useState<number | null>(null);
@@ -90,7 +87,7 @@ export function TransportDock() {
   return (
     <footer
       aria-label="Playback transport dock"
-      className="h-[88px] shrink-0 bg-[var(--bg-dock)] backdrop-blur-md border-t border-[var(--border-dock)] px-4 grid grid-cols-[minmax(220px,1fr)_minmax(340px,1.5fr)_minmax(220px,1fr)] items-center gap-4 z-30"
+      className="h-[88px] shrink-0 bg-[var(--bg-dock)] border-t border-[var(--border-dock)] px-4 grid grid-cols-[minmax(220px,1fr)_minmax(340px,1.5fr)_minmax(220px,1fr)] items-center gap-4 z-30"
     >
       {/* Left: Cover + Track Info + Format Badge */}
       <div className="flex items-center gap-3 min-w-0">
@@ -298,20 +295,6 @@ export function TransportDock() {
           {eqEnabled && (
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--semantic-playing)]" />
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={toggleLyricsOverlay}
-          aria-pressed={lyricsOverlayOpen}
-          title="Live Lyrics Overlay"
-          className={`p-2 rounded-[8px] cadence-transition ${
-            lyricsOverlayOpen
-              ? "bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
-          }`}
-        >
-          <AlignLeft size={16} />
         </button>
 
         <button

@@ -67,8 +67,7 @@ export function DesktopWidget() {
     <div className="w-screen h-screen p-1 bg-transparent select-none overflow-hidden">
       <div
         data-tauri-drag-region
-        style={{ boxShadow: "var(--shadow-popover)" }}
-        className="relative w-full h-full rounded-[14px] bg-[var(--bg-dock)] backdrop-blur-md border border-[var(--border-dock)] flex items-center gap-3 px-3 overflow-hidden cursor-grab active:cursor-grabbing"
+        className="relative w-full h-full rounded-[14px] bg-[var(--bg-dock)] border border-[var(--border-dock)] flex items-center gap-3 px-3 overflow-hidden cursor-grab active:cursor-grabbing"
       >
         {/* Artwork + Playing Pulse Badge */}
         <div data-tauri-drag-region className="relative shrink-0">

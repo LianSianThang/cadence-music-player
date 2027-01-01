@@ -756,24 +756,3 @@ pub fn cancel_sleep_timer(state: State<'_, AppState>) -> SleepTimerState {
 pub fn dismiss_sleep_timer_triggered(state: State<'_, AppState>) -> SleepTimerState {
     state.engine.dismiss_sleep_timer_triggered()
 }
-
-// --- Lyrics Command ---
-
-#[tauri::command]
-pub fn get_song_lyrics(
-    state: State<'_, AppState>,
-    song_id: i64,
-) -> Result<crate::scanner::lyrics::SongLyrics, String> {
-    let art_dir = state.db.artwork_dir.clone();
-    let song = state
-        .db
-        .with_conn(|conn| queries::get_song_by_id(conn, song_id, &art_dir))?;
-    let Some(song) = song else {
-        return Ok(crate::scanner::lyrics::SongLyrics::empty());
-    };
-    Ok(crate::scanner::lyrics::load_lyrics_for_song(
-        std::path::Path::new(&song.file_path),
-        &song.title,
-        &song.artist,
-    ))
-}
